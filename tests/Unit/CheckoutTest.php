@@ -14,4 +14,16 @@ class CheckoutTest extends TestCase
         $this->assertFalse($options['settings']['allowLogout']);
         $this->assertArrayNotHasKey('successUrl', $options['settings']);
     }
+
+    public function test_custom_data_keeps_the_subscription_type()
+    {
+        $checkout = Checkout::guest(['pri_123'])
+            ->customData(['subscription_type' => 'swimming'])
+            ->customData(['key' => 'value']);
+
+        $this->assertSame([
+            'subscription_type' => 'swimming',
+            'key' => 'value',
+        ], $checkout->getCustomData());
+    }
 }
