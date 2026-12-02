@@ -3,6 +3,7 @@
 namespace Laravel\Paddle;
 
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Support\Arr;
 use JsonSerializable;
 use LogicException;
 
@@ -63,7 +64,7 @@ class Checkout implements Arrayable, JsonSerializable
             throw new LogicException('The subscription_type can not be overwritten.');
         }
 
-        $this->custom = $custom;
+        $this->custom = array_merge(Arr::only($this->custom, 'subscription_type'), $custom);
 
         return $this;
     }
