@@ -164,7 +164,9 @@ class Transaction extends Model
                     return true;
                 }
 
-                return in_array($lineItem['price_id'], $prices);
+                // Prices may be given as IDs (`['pri_123']`) or as ID => amount pairs (`['pri_123' => 200]`)...
+                return in_array($lineItem['price_id'], $prices, true)
+                    || array_key_exists($lineItem['price_id'], $prices);
             })
             ->map(function (array $lineItem) use ($prices) {
                 // If a specific amount was given to refund for this price, we'll use that...
@@ -182,7 +184,9 @@ class Transaction extends Model
             ->all();
 
         if (empty($items)) {
-            $prices = implode(', ', $prices);
+            $prices = collect($prices)
+                ->map(fn ($value, $key) => is_string($key) ? $key : $value)
+                ->implode(', ');
 
             throw new Exception(
                 "Cannot find line items with price ID's `{$prices}` for transaction `{$this->paddle_id}`."
